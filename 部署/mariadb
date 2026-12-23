@@ -1,0 +1,4 @@
+#!/bin/bash
+cd "$PWD"
+export DYLD_LIBRARY_PATH="$HOME/jin-local/dylib:$HOME/jin-local/db/lib"
+exec "$HOME/jin-local/db/bin/mariadb" "$@"

@@ -1,0 +1,4 @@
+#!/bin/bash
+dir="$(cd "$(dirname "$0")" && pwd)"
+source ~/jin-local/env.sh
+exec python "$dir/$1.py"

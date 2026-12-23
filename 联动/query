@@ -1,0 +1,4 @@
+#!/bin/bash
+cd ~/jin-local
+export MYSQL_PWD=$(cat rootkey)
+exec bin/mysql --no-defaults -S "$PWD/m.sock" -uroot "$(cat dbname)" "$@"

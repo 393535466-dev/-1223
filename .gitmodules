@@ -1,0 +1,12 @@
+[submodule "jinbooks"]
+	path = jinbooks
+	url = https://github.com/jinbooks/jinbooks.git
+[submodule "frappe"]
+	path = upstream/frappe
+	url = https://github.com/frappe/frappe.git
+[submodule "erpnext"]
+	path = upstream/erpnext
+	url = https://github.com/frappe/erpnext.git
+[submodule "erpnext_china"]
+	path = upstream/erpnext_china
+	url = https://github.com/zelin-tech/erpnext_china.git

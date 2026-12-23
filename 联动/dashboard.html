@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>合账 · 业财工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#172e38;font:14px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}button,input,a{font:inherit;color:inherit}button,a{border:0;background:none;cursor:pointer;text-decoration:none}aside{position:fixed;inset:0 auto 0 0;width:204px;background:#102e33;color:#c2d5d4;padding:25px 15px;display:flex;flex-direction:column;gap:6px}aside b{font-size:21px;color:white;padding:0 12px 28px;letter-spacing:2px}b i{background:#8ce4c5;color:#123634;border-radius:10px;padding:4px 9px;font-style:normal;margin-right:10px}aside button{text-align:left;padding:12px 16px;border-radius:8px}aside button:hover{background:#204147}aside button.on{background:#26605b;color:white}aside small{margin:auto 10px 0;color:#90b8b6}aside span{display:inline-block;width:32px;color:#9adbc8}main{margin-left:204px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #dee6eb;padding:15px 32px}header a,.link,#tabs button.active{color:#087465;font-weight:600}section{padding:26px 32px;max-width:1500px;margin:auto}h1{font-size:26px;letter-spacing:.5px;margin:0}p,small,th{color:#637883}p{margin:3px 0 17px}.primary{background:#087465;color:white;padding:9px 16px;border-radius:8px;display:inline-block}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:10px 0 24px}.stats div,article,#login{background:white;border:1px solid #dfe6ea;border-radius:12px;overflow:auto}.stats div{padding:18px 20px;color:#62747b}.stats div:first-child{background:#14554e;color:#ddf6ec}.stats div:first-child strong{color:white}strong{display:block;font-size:27px;color:#173439;margin-top:4px}table{width:100%;white-space:nowrap;border-collapse:collapse}td,th{padding:14px 17px;text-align:left;border-top:1px solid #e9eff1}th{font-size:13px;background:#f8fafb;font-weight:500}.num{text-align:right}tbody tr:hover{background:#f9fbfb}#tabs{display:flex;gap:6px;flex-wrap:wrap}#tabs button{padding:8px 12px;border-radius:6px}#tabs .active{background:#e5f5ef}input{padding:8px 12px;border:1px solid #d9e1e6;border-radius:7px;width:200px}article .line{padding:14px 16px}em{font-style:normal;border-radius:6px;background:#fff3d9;color:#885914;padding:4px 9px}#warning{white-space:pre-wrap;color:#9a4613;overflow-wrap:anywhere;margin-bottom:12px}footer{color:#677e84;padding:15px 0}#login{margin:8vh auto;width:min(90%,470px);padding:40px}iframe{width:100%;border:0;height:calc(100vh - 116px);background:white}#tools{padding:9px 20px;background:white;border-bottom:1px solid #dae2e3}#tools a{margin-left:18px}#state{font-size:13px;color:#237264}#error{padding:20px;text-align:center}#logout{color:#59737c;margin-left:14px}
+@media(max-width:960px){aside{width:150px;padding-inline:8px}aside b{font-size:16px;padding-inline:6px}aside button{padding:10px}main{margin-left:150px}section{padding:20px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){aside{width:100%;position:static;flex-direction:row;overflow:auto;white-space:nowrap;padding:10px}aside b,aside span,aside small{display:none}main{margin:0}header,section{padding:12px}.stats{gap:8px}.stats div{padding:12px}strong{font-size:21px}input{width:100%}iframe{height:70vh}}
+</style>
+<aside><b><i>合</i>业财工作台</b><nav id="nav" style="display:contents"></nav><small>本机运行 · 人民币<br>ERPNext × JinBooks</small></aside>
+<main><header><b>联动演示商贸</b><div><span id="state"></span><button id="logout" hidden>退出 ERPNext</button></div></header>
+<div id="login" hidden><h1>登录业财工作台</h1><p>请使用本机 ERPNext 管理员账号。进入财务系统时需单独登录 JinBooks。</p><a class="primary" href="/login?redirect-to=%2Fbridge">登录 ERPNext →</a></div>
+<section id="panel" hidden><div class="line"><div><h1 id="heading"></h1><p id="description"></p></div><button class="primary" id="action"></button></div>
+<div class="stats" id="stats"></div><div id="warning"></div>
+<article><div class="line"><div id="tabs"></div><input id="search" type="search" placeholder="搜索单号、客户或科目" aria-label="搜索当前列表"></div>
+<table><thead></thead><tbody></tbody></table><div id="error" hidden></div></article><footer id="hint"></footer></section>
+<div id="detail" hidden><div id="tools" class="line"><button id="back">← 返回工作台</button><span id="caption"></span><a id="external" target="_blank" rel="noopener">独立窗口打开 ↗</a></div></div>
+</main>
+<script>
+const $=s=>document.getElementById(s), company='联动演示商贸',jin='http://127.0.0.1:3154/jinbooks/',money=n=>Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const groups=[
+ ['联动总览','业务单据与财务凭证 · 每 10 秒检查一次',['同步明细','待核对草稿']],
+ ['采购管理','跟踪采购订单、到货与供应商发票',['Purchase Order','Purchase Receipt','Purchase Invoice']],
+ ['销售管理','跟踪销售订单、发货与客户发票',['Sales Order','Delivery Note','Sales Invoice']],
+ ['库存管理','查看仓库结存与库存变动',['Bin','Stock Entry','Stock Reconciliation']],
+ ['财务管理','JinBooks · 请选择「联动演示商贸」账套',['凭证管理','新增凭证','明细账','凭证汇总表']]];
+const names={'Purchase Order':'采购订单','Sales Order':'销售订单','Delivery Note':'销售出库','Purchase Receipt':'采购入库','Purchase Invoice':'采购发票','Sales Invoice':'销售发票','Stock Entry':'库存移动','Stock Reconciliation':'库存盘点',Bin:'即时库存'};
+const finance=['voucher/voucher-index','voucher/voucher-edit?c=t','voucher/sub-ledger','statement/voucher-summary'];
+const icons=['◫','↓','↑','◇','¥'],statusText={draft:'草稿',reviewing:'审核中',completed:'已完成',cancelled:'已取消',rejected:'已拒绝'};
+let page=0,tab=0,seq=0,rows=[],logged=false,frames=new Map(),active=null;
+function button(label,fn,cls=''){const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;return b}
+function hideFrames(){for(const f of frames.values()) f.hidden=true;$('detail').hidden=true;active=null}
+function openDoc(url,label){
+ const full=new URL(url,location.origin).href;hideFrames();$('panel').hidden=true;$('detail').hidden=false;
+ if(!frames.has(full)){const f=document.createElement('iframe');f.title=label;f.src=full;$('detail').append(f);frames.set(full,f)}
+ active=frames.get(full);active.hidden=false;$('caption').textContent=label;$('external').href=full
+}
+function route(t){return '/app/'+t.toLowerCase().replaceAll(' ','-')}
+function select(i,j=0){
+ page=i;tab=j;seq++;hideFrames();$('search').value='';$('panel').hidden=!logged;
+ [...$('nav').children].forEach((b,k)=>b.classList.toggle('on',i===k));
+ const [title,desc,tabs]=groups[i];$('heading').textContent=title;$('description').textContent=desc;
+ $('tabs').replaceChildren(...tabs.map((t,k)=>button(names[t]||t,()=>select(i,k),k===j?'active':'')));
+ const type=tabs[j];$('action').textContent=i===0?'打开 ERPNext ↗':i===4?'打开凭证管理':type==='Bin'?'打开库存报表':'＋ 新建'+names[type];
+ $('action').onclick=()=>openDoc(i===0?'/app':i===4?jin+finance[0]:type==='Bin'?'/app/query-report/Stock%20Balance':route(type)+'/new-'+route(type).slice(5),title);
+ $('search').placeholder=i===0?'搜索单号或凭证号':'搜索当前列表';
+ $('stats').replaceChildren();$('warning').textContent='';$('hint').textContent='';rows=[];table([],[]);
+ $('search').hidden=i===4;document.querySelector('table').hidden=i===4;
+ if(i===4){$('error').hidden=true;$('hint').textContent='财务页面使用独立的 JinBooks 登录。切换模块会保留已打开的页面。';$('panel').hidden=!logged;$('action').textContent='进入'+type;$('action').onclick=()=>openDoc(jin+finance[j],title+' · '+type+' · 选择联动演示商贸账套');return}
+ refresh()
+}
+groups.forEach(([label],i)=>{const b=button(label,()=>select(i));const icon=document.createElement('span');icon.textContent=icons[i];b.prepend(icon);$('nav').append(b)});
+$('back').onclick=()=>select(page,tab);
+$('logout').onclick=async()=>{await fetch('/api/method/logout');location.reload()};
+function stats(values){$('stats').replaceChildren(...values.map(([k,v])=>{const d=document.createElement('div'),b=document.createElement('strong');d.textContent=k;b.textContent=v;d.append(b);return d}))}
+function table(head,list){const h=document.querySelector('thead');h.replaceChildren();const tr=h.insertRow();head.forEach(k=>{const th=document.createElement('th');th.textContent=k;if(k.includes('元'))th.className='num';tr.append(th)});rows=list;display()}
+function display(){const body=document.querySelector('tbody');body.replaceChildren();const key=$('search').value.trim().toLowerCase();
+ for(const row of rows){if(!row.some(v=>String(v?.textContent??v).toLowerCase().includes(key)))continue;
+ const tr=body.insertRow();row.forEach(v=>{const cell=tr.insertCell();if(v instanceof Node)cell.append(v);else if(typeof v==='number'){cell.textContent=money(v);cell.className='num'}else cell.textContent=v??'—'})}
+ $('error').hidden=body.rows.length>0;$('error').textContent=key?'没有匹配记录':'暂无记录'}
+$('search').oninput=display;
+async function api(url){const r=await fetch(url,{cache:'no-store'});if([401,403].includes(r.status))throw Error('login');if(!r.ok)throw Error('读取失败 '+r.status);return r.json()}
+function link(t,ref){return button(ref,()=>openDoc(route(t)+'/'+encodeURIComponent(ref),names[t]+' · '+ref),'link')}
+function overview(d){
+ const vs=d.vouchers||[],draft=vs.filter(v=>v.status==='draft');
+ stats([['有效来源单据',d.sources??'—'],['已生成凭证',vs.length],['待核对草稿',draft.length],['借贷差额（元）',money(vs.reduce((n,v)=>n+Math.round(v.debit_amount*100)-Math.round(v.credit_amount*100),0)/100)]]);
+ table(['业务类型','来源单号','凭证号','借方（元）','贷方（元）','状态'],(tab?draft:vs).map(v=>{
+ const pos=v.source_key.indexOf('/'),t=v.source_key.slice(0,pos),ref=v.source_key.slice(pos+1),tag=document.createElement('em');tag.textContent=statusText[v.status]||v.status;
+ return [names[t]||t,link(t,ref),v.word,+v.debit_amount,+v.credit_amount,tag]}));
+ $('hint').textContent='点击单号查看原单。财务管理中选择「联动演示商贸」账套，按凭证号核对后再提交。'
+}
+async function business(d,version){
+ const t=groups[page][2][tab],bin=t==='Bin',stock=page===3,party=page===1?'supplier':'customer',date=t.endsWith('Order')?'transaction_date':'posting_date';
+ const fields=bin?['item_code','warehouse','actual_qty','stock_value']:['name',date,'docstatus',...(stock?t==='Stock Entry'?['purpose','total_incoming_value','total_outgoing_value']:['purpose','difference_amount']:[party,'grand_total','currency'])];
+ const filters=bin?{}:{company};
+ const list=(await api('/api/resource/'+encodeURIComponent(t)+'?'+new URLSearchParams({fields:JSON.stringify(fields),filters:JSON.stringify(filters),limit_page_length:100,order_by:'modified desc'}))).data;
+ if(version!==seq)return;
+ const sync=new Map((d.vouchers||[]).map(v=>[v.source_key,v.word]));
+ const purpose={'Material Issue':'领用出库','Material Receipt':'物料入库','Material Transfer':'仓库调拨','Stock Reconciliation':'库存盘点'};
+ const labels=bin?['物料编码','仓库','实际数量','库存价值（元）']:['单号', '日期',stock?'用途':page===1?'供应商':'客户',...(stock&&t==='Stock Entry'?['入库（元）','出库（元）']:[stock?'差额（元）':'单据金额']),'单据状态','关联凭证'];
+ table(labels,list.map(x=>bin?[button(x.item_code,()=>openDoc('/app/item/'+encodeURIComponent(x.item_code),x.item_code),'link'),x.warehouse,+x.actual_qty,+x.stock_value]:[link(t,x.name),x[date],stock?purpose[x.purpose]||x.purpose:x[party],...(stock&&t==='Stock Entry'?[+x.total_incoming_value,+x.total_outgoing_value]:[stock?+x.difference_amount:x.currency+' '+money(x.grand_total)]),['草稿','已提交','已取消'][x.docstatus],sync.get(t+'/'+x.name)||'—']));
+ $('hint').textContent='按更新时间显示最近 100 条。订单和未产生总账分录的单据不会生成凭证。'
+}
+async function refresh(){
+ const version=++seq;
+ try{const d=(await api('/api/method/erpnext_china.local_bridge.status')).message;if(version!==seq)return;
+ logged=true;$('login').hidden=true;$('logout').hidden=false;$('panel').hidden=!!active;
+ $('state').textContent=(Date.now()-Date.parse(d.checked)>30000?'同步延迟 · ':'最近检查 · ')+d.checked.slice(0,19).replace('T',' ');
+ $('warning').textContent=(d.warnings||[]).join('\n');if(active)return;
+ if(page===4){$('error').hidden=true;return}if(page===0)overview(d);else await business(d,version)
+ }catch(e){if(version!==seq)return;if(e.message==='login'){logged=false;hideFrames();$('login').hidden=false;$('panel').hidden=true;$('logout').hidden=true;$('state').textContent='请登录'}else{$('state').textContent='刷新失败，当前数据可能过期';$('warning').textContent=e.message}}
+}
+select(0);setInterval(()=>{if(!document.hidden)refresh()},10000)
+</script></html>

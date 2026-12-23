@@ -1,0 +1,11 @@
+#!/bin/bash
+base="$(cd "$(dirname "$0")" && pwd)"
+source ~/jin-local/env.sh
+export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
+case "$1" in
+ proxy) exec node "$base/proxy.cjs";;
+ web) exec python "$base/web.py";;
+ worker) exec python -m frappe.utils.bench_helper frappe worker --queue short,default,long;;
+ realtime) cd ..; exec node apps/frappe/socketio.js;;
+ scheduler) exec python -m frappe.utils.bench_helper frappe schedule;;
+esac

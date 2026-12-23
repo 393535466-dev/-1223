@@ -1,0 +1,13 @@
+diff --git a/realtime/index.js b/realtime/index.js
+index 4bce753..4f9c4d4 100644
+--- a/realtime/index.js
++++ b/realtime/index.js
+@@ -60,7 +60,7 @@ const subscriber = get_redis_subscriber();
+ 
+ let uds = conf.socketio_uds;
+ let port = conf.socketio_port;
+-server.listen(uds || port, () => {
++server.listen(port, "127.0.0.1", () => {
+ 	if (uds) {
+ 		console.log(`Realtime service listening on UDS: ${uds}`);
+ 	} else {
